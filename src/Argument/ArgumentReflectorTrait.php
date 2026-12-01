@@ -92,7 +92,26 @@ trait ArgumentReflectorTrait
             );
         }
 
-        return $this->resolveArguments($arguments);
+        $resolved = $this->resolveArguments($arguments);
+
+        foreach ($resolved as $index => $value) {
+            // a resolvable argument that is still there could not be resolved from the container
+            if ($value instanceof ResolvableArgumentInterface && $value === $arguments[$index]) {
+                $param = $params[$index];
+                $type = $param->getType();
+
+                $this->throwParameterException(
+                    $param->getName(),
+                    $type instanceof ReflectionNamedType ? $type->getName() : 'unknown',
+                    $param->getDeclaringClass()?->getName(),
+                    $method->getName(),
+                    $method instanceof ReflectionMethod ? $method->isClosure() : false,
+                    'No default value available and the type cannot be resolved',
+                );
+            }
+        }
+
+        return $resolved;
     }
 
     /** @param ReflectionAttribute<object> $attribute */

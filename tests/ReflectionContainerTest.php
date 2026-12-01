@@ -9,6 +9,7 @@ use League\Container\Test\Asset\Bar;
 use League\Container\Test\Asset\Foo;
 use League\Container\Test\Asset\FooCallable;
 use League\Container\Test\Asset\FooWithAttr;
+use League\Container\Test\Asset\FooWithRequiredInterfaceDependency;
 use League\Container\Test\Asset\NonSharedService;
 use League\Container\Test\Asset\ProBar;
 use League\Container\Test\Asset\ProFoo;
@@ -132,6 +133,15 @@ test('call throws when argument cannot be resolved', function () {
     $container = new ReflectionContainer();
 
     expect(fn() => $container->call([new Bar(), 'setSomething']))->toThrow(NotFoundException::class);
+});
+
+test('throws not found when a required dependency cannot be resolved', function () {
+    $container = new ReflectionContainer(true);
+
+    expect(fn() => $container->get(FooWithRequiredInterfaceDependency::class))->toThrow(
+        NotFoundException::class,
+        'Unable to resolve parameter ($bar)',
+    );
 });
 
 test('call resolves invokable class', function () {
